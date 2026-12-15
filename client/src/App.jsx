@@ -9,6 +9,7 @@ import MainLayout from './layouts/MainLayout';
 import UserLayout from './layouts/UserLayout';
 import RoleBasedRedirect from './components/RoleBasedRedirect';
 import SalesUpdate from './pages/SalesUpdate';
+import SalesRecordsUpdate from './pages/SalesRecordsUpdate';
 import IncomeUpdate from './pages/IncomeUpdate';
 import ClientUpdate from './pages/ClientUpdate';
 import ActivationUpdate from './pages/ActivationUpdate';
@@ -50,6 +51,7 @@ function AppContent() {
           <Route index element={<Dashboard />} />
           <Route path="activity" element={<UserActivitySummary />} />
           <Route path="sales/update" element={<SalesUpdate />} />
+          <Route path="sales-records/update" element={<SalesRecordsUpdate />} />
           <Route path="income/update" element={<IncomeUpdate />} />
           <Route path="client/update" element={<ClientUpdate />} />
           <Route path="activation/update" element={<ActivationUpdate />} />
@@ -70,6 +72,7 @@ function AppContent() {
         }>
           <Route index element={<UserDashboard />} />
           <Route path="database" element={<UserDatabase />} />
+          <Route path="sales-records/update" element={<SalesRecordsUpdate />} />
           <Route path="client/update" element={<ClientUpdate />} />
           <Route path="income/update" element={<IncomeUpdate />} />
           <Route path="activation/update" element={<ActivationUpdate />} />

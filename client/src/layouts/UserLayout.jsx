@@ -99,6 +99,9 @@ export default function UserLayout() {
                     <Link to="/user/database" className="nav-link" onClick={handleNavClick} title="Base de Datos">
                         <span style={{ marginRight: '0.5rem' }}>📋</span> {!isSidebarCollapsed && 'Base de Datos'}
                     </Link>
+                    <Link to="/user/sales-records/update" className={`nav-link ${location.pathname === '/user/sales-records/update' ? 'active' : ''}`} onClick={handleNavClick} title="Actualizar Registros de Ventas">
+                        <span style={{ marginRight: '0.5rem' }}>📝</span> {!isSidebarCollapsed && 'Actualizar Registros de Ventas'}
+                    </Link>
                     <Link to="/user/client/update" className={`nav-link ${location.pathname === '/user/client/update' ? 'active' : ''}`} onClick={handleNavClick} title="Cliente">
                         <span style={{ marginRight: '0.5rem' }}>👥</span> {!isSidebarCollapsed && 'Cliente'}
                     </Link>

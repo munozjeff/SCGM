@@ -322,6 +322,8 @@ export default function SalesTypeUpdate() {
                                     <option value="portabilidad">portabilidad</option>
                                     <option value="linea nueva">linea nueva</option>
                                     <option value="ppt">ppt</option>
+                                    <option value="pospago">pospago</option>
+                                    <option value="prepago">prepago</option>
                                 </select>
                             </div>
                             <div style={{ display: 'flex', gap: '1rem', justifyContent: 'flex-end' }}>

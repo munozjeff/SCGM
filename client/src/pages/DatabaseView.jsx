@@ -23,16 +23,17 @@ export default function DatabaseView() {
 
     // Todas las columnas
     const columns = [
-        'NUMERO', 'ICCID', 'REGISTRO_SIM', 'FECHA_INGRESO', 'FECHA_ACTIVACION', 'FECHA_SERIALIZACION',
-        'ESTADO_SIM', 'TIPO_VENTA', 'NOVEDAD_EN_GESTION', 'CONTACTO_1', 'CONTACTO_2',
+        'NUMERO', 'ICCID', 'MODELO', 'REGISTRO_SIM', 'FECHA_INGRESO', 'FECHA_ACTIVACION',
+        'ESTADO_SIM', 'ESTADO_LINEA', 'RAZON_ESTADO', 'TIPO_VENTA', 'NOVEDAD_EN_GESTION',
+        'TIPO_IDENTIFICACION', 'NUMERO_IDENTIFICACION', 'CONTACTO_1', 'CONTACTO_2',
         'NOMBRE', 'SALDO', 'ABONO', 'FECHA_CARTERA', 'GUIA', 'ESTADO_GUIA',
         'TRANSPORTADORA', 'NOVEDAD', 'FECHA_HORA_REPORTE', 'DESCRIPCION_NOVEDAD'
     ];
 
     // Campos que usan selectores en lugar de inputs
     const selectFields = [
-        'REGISTRO_SIM', 'FECHA_INGRESO', 'FECHA_ACTIVACION', 'FECHA_SERIALIZACION', 'ESTADO_SIM',
-        'TIPO_VENTA', 'TRANSPORTADORA', 'NOVEDAD_EN_GESTION'
+        'MODELO', 'REGISTRO_SIM', 'FECHA_INGRESO', 'FECHA_ACTIVACION', 'ESTADO_SIM',
+        'ESTADO_LINEA', 'RAZON_ESTADO', 'TIPO_VENTA', 'TIPO_IDENTIFICACION', 'TRANSPORTADORA', 'NOVEDAD_EN_GESTION'
     ];
 
     // Filtros dinámicos - arrays para multi-select, strings para text inputs
@@ -518,9 +519,10 @@ export default function DatabaseView() {
                                 </div>
                             ) : filteredSales.length > 0 ? (
                                 <>
-                                    <div style={{ overflowY: 'auto', maxHeight: '500px' }}>
+                                    <div style={{ overflow: 'auto', maxHeight: '500px' }}>
                                         <table style={{
                                             width: '100%',
+                                            minWidth: '2200px',
                                             borderCollapse: 'collapse',
                                             fontSize: '0.6rem',
                                             tableLayout: 'fixed'

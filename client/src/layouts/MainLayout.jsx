@@ -102,6 +102,10 @@ export default function MainLayout() {
                         <span style={{ marginRight: isSidebarCollapsed ? 0 : '0.5rem', display: 'flex', justifyContent: 'center', minWidth: '24px' }}>➕</span>
                         {!isSidebarCollapsed && <span>Actualizar Ventas</span>}
                     </Link>
+                    <Link to="/admin/sales-records/update" className={`nav-link ${location.pathname === '/admin/sales-records/update' ? 'active' : ''}`} onClick={handleNavClick} title="Actualizar Registros de Ventas">
+                        <span style={{ marginRight: isSidebarCollapsed ? 0 : '0.5rem', display: 'flex', justifyContent: 'center', minWidth: '24px' }}>📝</span>
+                        {!isSidebarCollapsed && <span>Actualizar Registros de Ventas</span>}
+                    </Link>
                     <Link to="/admin/income/update" className="nav-link" onClick={handleNavClick} title="Ingresos">
                         <span style={{ marginRight: isSidebarCollapsed ? 0 : '0.5rem', display: 'flex', justifyContent: 'center', minWidth: '24px' }}>💰</span>
                         {!isSidebarCollapsed && <span>Actualizar Ingresos</span>}
