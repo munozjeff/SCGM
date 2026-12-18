@@ -1,5 +1,5 @@
 import { useState, useEffect } from 'react';
-import { updateManagementStatus, getAllMonths, listenToSalesByMonth } from '../services/SalesService';
+import { updateManagementStatus, getAllMonths, listenToSalesByMonth, VALID_NOVEDAD_GESTION } from '../services/SalesService';
 import { updateUserActivity } from '../services/UserService';
 import { logUserAction } from '../services/UserActivityService';
 import { useAuth } from '../contexts/AuthContext';
@@ -197,21 +197,41 @@ export default function ManagementStatusUpdate() {
 
     const handleFileUpload = (e) => {
         const file = e.target.files[0];
-        if (!file || !month) return;
+        if (!file) return;
+        if (!month) {
+            alert('Por favor seleccione un mes antes de importar el archivo.');
+            e.target.value = '';
+            return;
+        }
         setLoading(true);
+        setResult(null);
         const reader = new FileReader();
         reader.onload = async (evt) => {
             try {
-                const wb = XLSX.read(evt.target.result, { type: 'binary' });
+                const wb = XLSX.read(evt.target.result, { type: 'array' });
                 const data = XLSX.utils.sheet_to_json(wb.Sheets[wb.SheetNames[0]]);
                 const updates = data.map(r => {
-                    const obj = { NUMERO: String(r['NUMERO'] || r['Numero'] || '').trim() };
-                    const nov = r['NOVEDAD'] || r['Novedad'] || r['NOVEDAD_EN_GESTION'];
+                    const normalizedRow = {};
+                    Object.keys(r).forEach(k => {
+                        const cleanKey = String(k).normalize('NFD').replace(/[\u0300-\u036f]/g, '').trim().toUpperCase().replace(/\s+/g, '_');
+                        normalizedRow[cleanKey] = r[k];
+                    });
+
+                    const numero = normalizedRow.NUMERO ?? normalizedRow.CELULAR ?? '';
+                    const obj = { NUMERO: String(numero).trim() };
+                    const nov = normalizedRow.NOVEDAD_EN_GESTION ?? normalizedRow.NOVEDAD;
                     if (nov !== undefined && nov !== null && String(nov).trim() !== '') {
                         obj.NOVEDAD_EN_GESTION = String(nov).trim();
                     }
                     return obj;
                 }).filter(r => r.NUMERO);
+
+                if (updates.length === 0) {
+                    alert('No se encontraron registros válidos. Verifique las columnas NUMERO y NOVEDAD_EN_GESTION.');
+                    setLoading(false);
+                    return;
+                }
+
                 const res = await updateManagementStatus(month, updates);
                 setResult(res);
                 if (currentUser) {
@@ -221,7 +241,8 @@ export default function ManagementStatusUpdate() {
             } catch (err) { alert(err.message); }
             setLoading(false);
         };
-        reader.readAsBinaryString(file);
+        reader.readAsArrayBuffer(file);
+        e.target.value = '';
     };
 
     // Pagination Logic
@@ -273,7 +294,19 @@ export default function ManagementStatusUpdate() {
                     </div>
                 </div>
 
-                {result && <div style={{ padding: '0.3rem 0.5rem', background: 'rgba(16, 185, 129, 0.1)', color: '#34d399', fontSize: '0.75rem' }}>Última operación: {result.updated} actualizados, {result.skipped} omitidos.</div>}
+                {result && (
+                    <div style={{
+                        padding: '0.35rem 0.6rem',
+                        background: result.errors?.length > 0 ? 'rgba(245, 158, 11, 0.12)' : 'rgba(16, 185, 129, 0.1)',
+                        color: result.errors?.length > 0 ? '#fbbf24' : '#34d399',
+                        fontSize: '0.75rem'
+                    }}>
+                        <div>Última operación: {result.updated} actualizados, {result.skipped} omitidos.</div>
+                        {result.errors?.length > 0 && (
+                            <div style={{ color: '#f87171', marginTop: '0.2rem' }}>{result.errors.join(' | ')}</div>
+                        )}
+                    </div>
+                )}
 
                 <div className="table-container" style={{ flex: 1, overflow: 'auto' }}>
                     <table className="data-table" style={{ width: '100%', borderCollapse: 'collapse', fontSize: '0.7rem' }}>
@@ -387,12 +420,9 @@ export default function ManagementStatusUpdate() {
                                 >
                                     <option value="">(Seleccionar)</option>
                                     <option value="VACIO">VACIO (Limpiar)</option>
-                                    <option value="NO LLEGO">NO LLEGO</option>
-                                    <option value="RECHAZADO">RECHAZADO</option>
-                                    <option value="CE">CE</option>
-                                    <option value="EN ESPERA">EN ESPERA</option>
-                                    <option value="ENVIO PENDIENTE">ENVIO PENDIENTE</option>
-                                    <option value="SIN CONTACTO">SIN CONTACTO</option>
+                                    {VALID_NOVEDAD_GESTION.map(opt => (
+                                        <option key={opt} value={opt}>{opt}</option>
+                                    ))}
                                 </select>
                             </div>
                             <div style={{ display: 'flex', gap: '1rem', justifyContent: 'flex-end' }}>

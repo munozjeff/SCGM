@@ -25,7 +25,9 @@ export const VALID_NOVEDAD_GESTION = [
     "EN ESPERA",
     "ENVIO PENDIENTE",
     "SIN CONTACTO",
-    "NO LLEGO"
+    "NO LLEGO",
+    "NOTIFICADO",
+    "NO NOTIFICADO"
 ];
 
 export const VALID_REGISTRO_SIM = [
@@ -139,7 +141,9 @@ const normalizeNovedad = (val) => {
         "EN ESPERA": "EN ESPERA",
         "ENVIO PENDIENTE": "ENVIO PENDIENTE",
         "SIN CONTACTO": "SIN CONTACTO",
-        "NO LLEGO": "NO LLEGO"
+        "NO LLEGO": "NO LLEGO",
+        "NOTIFICADO": "NOTIFICADO",
+        "NO NOTIFICADO": "NO NOTIFICADO"
     };
     return map[str] || str;
 };
@@ -688,6 +692,7 @@ export const updateManagementStatus = async (month, updates) => {
                 notFoundCount++;
             }
         } catch (error) {
+            console.error("Error updating management status:", error);
             otherErrorsCount++;
         }
     }
