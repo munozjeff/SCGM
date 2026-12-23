@@ -23,11 +23,12 @@ export default function GuidesUpdate() {
     const [itemsPerPage, setItemsPerPage] = useState(50);
 
     // Columns
-    const columns = ['NUMERO', 'GUIA', 'ESTADO_GUIA', 'TRANSPORTADORA', 'NOVEDAD'];
+    const columns = ['NUMERO', 'NOMBRE', 'GUIA', 'ESTADO_GUIA', 'TRANSPORTADORA', 'NOVEDAD'];
     const selectFields = ['ESTADO_GUIA', 'TRANSPORTADORA', 'NOVEDAD'];
 
     const [filters, setFilters] = useState({
         NUMERO: '',
+        NOMBRE: '',
         GUIA: '',
         ESTADO_GUIA: [],
         TRANSPORTADORA: [],
@@ -120,7 +121,7 @@ export default function GuidesUpdate() {
         setCurrentPage(1);
     };
 
-    const clearFilters = () => setFilters({ NUMERO: '', GUIA: '', ESTADO_GUIA: [], TRANSPORTADORA: [], NOVEDAD: [] });
+    const clearFilters = () => setFilters({ NUMERO: '', NOMBRE: '', GUIA: '', ESTADO_GUIA: [], TRANSPORTADORA: [], NOVEDAD: [] });
 
     const handleEditClick = (record) => {
         setEditForm({ ...record });
@@ -282,6 +283,7 @@ export default function GuidesUpdate() {
                             {currentItems.map((item, index) => (
                                 <tr key={index} onDoubleClick={() => handleEditClick(item)} style={{ borderBottom: '1px solid rgba(255,255,255,0.05)', cursor: 'pointer', background: index % 2 === 0 ? 'rgba(255,255,255,0.02)' : 'transparent' }} className="table-row-hover">
                                     <td style={{ padding: '0.6rem' }}>{item.NUMERO}</td>
+                                    <td style={{ padding: '0.6rem' }}>{item.NOMBRE || '-'}</td>
                                     <td style={{ padding: '0.6rem' }}>{item.GUIA}</td>
                                     <td style={{ padding: '0.6rem' }}>{item.ESTADO_GUIA}</td>
                                     <td style={{ padding: '0.6rem' }}>{item.TRANSPORTADORA}</td>
@@ -352,7 +354,12 @@ export default function GuidesUpdate() {
             {isEditModalOpen && (
                 <div style={{ position: 'fixed', top: 0, left: 0, right: 0, bottom: 0, background: 'rgba(0,0,0,0.8)', zIndex: 1000, display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
                     <div className="glass-panel" style={{ width: '500px', padding: '2rem', maxHeight: '90vh', overflowY: 'auto' }}>
-                        <h3 style={{ marginBottom: '1rem' }}>{isNewRecord ? 'Nuevo Registro' : 'Editar Registro'}</h3>
+                        <h3 style={{ marginBottom: editForm.NOMBRE ? '0.25rem' : '1rem' }}>{isNewRecord ? 'Nuevo Registro' : 'Editar Registro'}</h3>
+                        {editForm.NOMBRE && (
+                            <p style={{ marginBottom: '1rem', fontSize: '0.85rem', color: 'var(--text-muted)' }}>
+                                Cliente: <strong style={{ color: 'white' }}>{editForm.NOMBRE}</strong>
+                            </p>
+                        )}
                         {isScanningGuide && (
                             <Scanner
                                 onScan={handleGuideScanned}
