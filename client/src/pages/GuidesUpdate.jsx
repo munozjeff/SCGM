@@ -7,6 +7,7 @@ import * as XLSX from 'xlsx';
 import LoadingOverlay from '../components/LoadingOverlay';
 import { downloadTemplate } from '../utils/ExcelUtils';
 import MultiSelectFilter, { EMPTY_VALUE } from '../components/MultiSelectFilter';
+import { Scanner } from '../components/BarcodeScanner';
 
 export default function GuidesUpdate() {
     const { currentUser } = useAuth();
@@ -42,6 +43,8 @@ export default function GuidesUpdate() {
     const [isEditModalOpen, setIsEditModalOpen] = useState(false);
     const [editForm, setEditForm] = useState(null);
     const [isNewRecord, setIsNewRecord] = useState(false);
+    const [isScanningGuide, setIsScanningGuide] = useState(false);
+    const [scanFeedback, setScanFeedback] = useState('');
 
     useEffect(() => {
         getAllMonths().then(setExistingMonths).catch(console.error);
@@ -122,6 +125,8 @@ export default function GuidesUpdate() {
     const handleEditClick = (record) => {
         setEditForm({ ...record });
         setIsNewRecord(false);
+        setIsScanningGuide(false);
+        setScanFeedback('');
         setIsEditModalOpen(true);
     };
 
@@ -136,7 +141,23 @@ export default function GuidesUpdate() {
             DESCRIPCION_NOVEDAD: ''
         });
         setIsNewRecord(true);
+        setIsScanningGuide(false);
+        setScanFeedback('');
         setIsEditModalOpen(true);
+    };
+
+    const handleCloseModal = () => {
+        setIsScanningGuide(false);
+        setScanFeedback('');
+        setIsEditModalOpen(false);
+    };
+
+    const handleGuideScanned = (scannedCode) => {
+        const cleanCode = String(scannedCode || '').trim();
+        if (!cleanCode) return;
+        setEditForm(prev => (prev ? { ...prev, GUIA: cleanCode } : prev));
+        setIsScanningGuide(false);
+        setScanFeedback(`Código leído: ${cleanCode}`);
     };
 
     const handleSave = async (e) => {
@@ -152,7 +173,7 @@ export default function GuidesUpdate() {
                     : `Actualizó registro: ${editForm.NUMERO} (Guía: ${editForm.GUIA})`;
                 logUserAction(currentUser.uid, currentUser.email, 'UPDATE_GUIDES', actionDetails, { month, ...res });
             }
-            setIsEditModalOpen(false);
+            handleCloseModal();
         } catch (err) { alert(err.message); }
         setLoading(false);
     };
@@ -331,7 +352,14 @@ export default function GuidesUpdate() {
             {isEditModalOpen && (
                 <div style={{ position: 'fixed', top: 0, left: 0, right: 0, bottom: 0, background: 'rgba(0,0,0,0.8)', zIndex: 1000, display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
                     <div className="glass-panel" style={{ width: '500px', padding: '2rem', maxHeight: '90vh', overflowY: 'auto' }}>
-                        <h3 style={{ marginBottom: '1.5rem' }}>{isNewRecord ? 'Nuevo Registro' : 'Editar Registro'}</h3>
+                        <h3 style={{ marginBottom: '1rem' }}>{isNewRecord ? 'Nuevo Registro' : 'Editar Registro'}</h3>
+                        {isScanningGuide && (
+                            <Scanner
+                                onScan={handleGuideScanned}
+                                onClose={() => setIsScanningGuide(false)}
+                                label="Apuntando al Código de Barras de la Guía"
+                            />
+                        )}
                         <form onSubmit={handleSave}>
                             <div style={{ marginBottom: '1rem' }}>
                                 <label style={{ display: 'block', marginBottom: '0.5rem', fontSize: '0.9rem' }}>Número</label>
@@ -340,7 +368,36 @@ export default function GuidesUpdate() {
                             <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '1rem', marginBottom: '1rem' }}>
                                 <div>
                                     <label style={{ display: 'block', marginBottom: '0.5rem', fontSize: '0.9rem' }}>Guía</label>
-                                    <input value={editForm.GUIA || ''} onChange={e => setEditForm({ ...editForm, GUIA: e.target.value })} style={{ width: '100%', padding: '0.5rem' }} />
+                                    <div style={{ display: 'flex', gap: '0.4rem' }}>
+                                        <input
+                                            value={editForm.GUIA || ''}
+                                            onChange={e => {
+                                                setScanFeedback('');
+                                                setEditForm({ ...editForm, GUIA: e.target.value });
+                                            }}
+                                            onKeyDown={e => {
+                                                if (e.key === 'Enter') {
+                                                    e.preventDefault();
+                                                }
+                                            }}
+                                            placeholder="Escanear o escribir guía"
+                                            style={{ flex: 1, minWidth: 0, padding: '0.5rem' }}
+                                        />
+                                        <button
+                                            type="button"
+                                            onClick={() => setIsScanningGuide(prev => !prev)}
+                                            className="btn-secondary"
+                                            style={{ padding: '0.45rem 0.65rem', fontSize: '0.8rem', whiteSpace: 'nowrap' }}
+                                            title="Leer guía con cámara (código de barras)"
+                                        >
+                                            {isScanningGuide ? '✕' : '📷'}
+                                        </button>
+                                    </div>
+                                    {scanFeedback && (
+                                        <div style={{ marginTop: '0.3rem', fontSize: '0.75rem', color: '#34d399' }}>
+                                            ✓ {scanFeedback}
+                                        </div>
+                                    )}
                                 </div>
                                 <div>
                                     <label style={{ display: 'block', marginBottom: '0.5rem', fontSize: '0.9rem' }}>Estado</label>
@@ -366,7 +423,7 @@ export default function GuidesUpdate() {
                                 <textarea value={editForm.DESCRIPCION_NOVEDAD || ''} onChange={e => setEditForm({ ...editForm, DESCRIPCION_NOVEDAD: e.target.value })} style={{ width: '100%', padding: '0.5rem', minHeight: '80px' }} />
                             </div>
                             <div style={{ display: 'flex', gap: '1rem', justifyContent: 'flex-end' }}>
-                                <button type="button" onClick={() => setIsEditModalOpen(false)} className="btn-secondary" disabled={loading}>Cancelar</button>
+                                <button type="button" onClick={handleCloseModal} className="btn-secondary" disabled={loading}>Cancelar</button>
                                 <button type="submit" className="btn-primary" disabled={loading}>{loading ? 'Guardando...' : 'Guardar'}</button>
                             </div>
                         </form>
